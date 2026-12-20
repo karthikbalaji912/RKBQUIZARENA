@@ -1,0 +1,1 @@
+phase,vus,total_requests,successful_requests,failed_requests,error_rate_pct,rps,avg_ms,med_ms,p90_ms,p95_ms,p99_ms,max_ms,min_ms,http_errors,db_errors,timeouts,connection_failures,dropped_iterations

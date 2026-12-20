@@ -1,0 +1,14 @@
+{
+  "name": "quiz-arena-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Root workspace wrapper forwarding npm install, dev, build, and start into Quiz_Performance_Lab",
+  "scripts": {
+    "postinstall": "node Quiz_Performance_Lab/scripts/install-deps.js",
+    "install:all": "node Quiz_Performance_Lab/scripts/install-deps.js",
+    "dev": "npm --prefix Quiz_Performance_Lab run dev",
+    "build": "npm --prefix Quiz_Performance_Lab run build",
+    "typecheck": "npm --prefix Quiz_Performance_Lab run typecheck",
+    "start": "npm --prefix Quiz_Performance_Lab start"
+  }
+}

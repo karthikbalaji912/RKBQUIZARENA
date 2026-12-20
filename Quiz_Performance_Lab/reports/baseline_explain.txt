@@ -1,0 +1,400 @@
+Result  (cost=9682.20..9682.21 rows=1 width=32) (actual time=616.155..616.211 rows=1 loops=1)
+  Output: jsonb_build_object('user_id', 'c5243e12-e68d-7e2f-84a3-237f5dff0d8e'::uuid, 'user', (InitPlan 2).col1, 'overall', (InitPlan 7).col1, 'performance_history', COALESCE((InitPlan 8).col1, '[]'::jsonb), 'subjects', COALESCE((InitPlan 9).col1, '[]'::jsonb), 'chapters', COALESCE((InitPlan 10).col1, '[]'::jsonb), 'categories', COALESCE((InitPlan 11).col1, '[]'::jsonb), 'difficulties', COALESCE((InitPlan 12).col1, '[]'::jsonb), 'recent_questions', COALESCE((InitPlan 13).col1, '[]'::jsonb))
+  Buffers: shared hit=13839
+  CTE user_attempts
+    ->  Seq Scan on quiz.quiz_attempts a  (cost=0.00..2890.01 rows=87 width=82) (actual time=10.252..235.962 rows=66 loops=1)
+          Output: a.id, a.quiz_id, a.mode, a.status, a.score, a.total_questions, a.correct_count, a.incorrect_count, a.accuracy, a.max_streak, a.duration_seconds, a.started_at, a.completed_at
+          Filter: (a.user_id = 'c5243e12-e68d-7e2f-84a3-237f5dff0d8e'::uuid)
+          Rows Removed by Filter: 99935
+          Buffers: shared hit=1640
+  InitPlan 2
+    ->  Index Scan using app_users_pkey on quiz.app_users u  (cost=0.29..2.50 rows=1 width=32) (actual time=1.453..1.455 rows=1 loops=1)
+          Output: to_jsonb(ROW(u.id, u.display_name, u.role, u.xp, u.best_streak, u.created_at))
+          Index Cond: (u.id = 'c5243e12-e68d-7e2f-84a3-237f5dff0d8e'::uuid)
+          Buffers: shared hit=3
+  InitPlan 7
+    ->  Subquery Scan on o  (cost=2011.52..2011.56 rows=1 width=32) (actual time=330.563..330.574 rows=1 loops=1)
+          Output: to_jsonb(o.*)
+          Buffers: shared hit=2724
+          ->  Aggregate  (cost=2011.52..2011.55 rows=1 width=128) (actual time=330.516..330.526 rows=1 loops=1)
+                Output: (count(*))::integer, (count(*) FILTER (WHERE (user_attempts.status = 'completed'::text)))::integer, (count(*) FILTER (WHERE (user_attempts.status <> 'completed'::text)))::integer, (COALESCE((InitPlan 3).col1, '0'::bigint))::integer, (COALESCE((InitPlan 4).col1, '0'::bigint))::integer, (COALESCE((InitPlan 5).col1, '0'::bigint))::integer, COALESCE((InitPlan 6).col1, 0.00), COALESCE(round(avg(user_attempts.score) FILTER (WHERE (user_attempts.status = 'completed'::text)), 2), 0.00), COALESCE(sum(user_attempts.score) FILTER (WHERE (user_attempts.status = 'completed'::text)), '0'::bigint), COALESCE(round(avg(user_attempts.duration_seconds) FILTER (WHERE (user_attempts.status = 'completed'::text)), 2), 0.00)
+                Buffers: shared hit=2724
+                InitPlan 3
+                  ->  Aggregate  (cost=162.15..162.16 rows=1 width=8) (actual time=72.457..72.459 rows=1 loops=1)
+                        Output: count(*)
+                        Buffers: shared hit=199
+                        ->  Nested Loop  (cost=0.42..159.92 rows=891 width=0) (actual time=1.613..72.357 rows=641 loops=1)
+                              Buffers: shared hit=199
+                              ->  CTE Scan on user_attempts ua  (cost=0.00..1.74 rows=87 width=8) (actual time=0.001..0.040 rows=66 loops=1)
+                                    Output: ua.id, ua.quiz_id, ua.mode, ua.status, ua.score, ua.total_questions, ua.correct_count, ua.incorrect_count, ua.accuracy, ua.max_streak, ua.duration_seconds, ua.started_at, ua.completed_at
+                              ->  Index Only Scan using attempt_answers_attempt_id_question_id_key on quiz.attempt_answers aa  (cost=0.42..1.72 rows=10 width=8) (actual time=1.091..1.093 rows=10 loops=66)
+                                    Output: aa.attempt_id, aa.question_id
+                                    Index Cond: (aa.attempt_id = ua.id)
+                                    Heap Fetches: 0
+                                    Buffers: shared hit=199
+                InitPlan 4
+                  ->  Aggregate  (cost=614.32..614.33 rows=1 width=8) (actual time=18.071..18.073 rows=1 loops=1)
+                        Output: count(*) FILTER (WHERE aa_1.is_correct)
+                        Buffers: shared hit=295
+                        ->  Nested Loop  (cost=0.42..612.09 rows=891 width=1) (actual time=1.192..17.999 rows=641 loops=1)
+                              Output: aa_1.is_correct
+                              Buffers: shared hit=295
+                              ->  CTE Scan on user_attempts ua_1  (cost=0.00..1.74 rows=87 width=8) (actual time=0.001..0.029 rows=66 loops=1)
+                                    Output: ua_1.id, ua_1.quiz_id, ua_1.mode, ua_1.status, ua_1.score, ua_1.total_questions, ua_1.correct_count, ua_1.incorrect_count, ua_1.accuracy, ua_1.max_streak, ua_1.duration_seconds, ua_1.started_at, ua_1.completed_at
+                              ->  Index Scan using attempt_answers_attempt_id_question_id_key on quiz.attempt_answers aa_1  (cost=0.42..6.92 rows=10 width=9) (actual time=0.249..0.270 rows=10 loops=66)
+                                    Output: aa_1.id, aa_1.attempt_id, aa_1.question_id, aa_1.selected_option, aa_1.is_correct, aa_1.time_spent_ms, aa_1.points_earned, aa_1.streak_at_answer, aa_1.answered_at
+                                    Index Cond: (aa_1.attempt_id = ua_1.id)
+                                    Buffers: shared hit=295
+                InitPlan 5
+                  ->  Aggregate  (cost=614.32..614.33 rows=1 width=8) (actual time=1.835..1.836 rows=1 loops=1)
+                        Output: count(*) FILTER (WHERE (NOT aa_2.is_correct))
+                        Buffers: shared hit=295
+                        ->  Nested Loop  (cost=0.42..612.09 rows=891 width=1) (actual time=1.216..1.779 rows=641 loops=1)
+                              Output: aa_2.is_correct
+                              Buffers: shared hit=295
+                              ->  CTE Scan on user_attempts ua_2  (cost=0.00..1.74 rows=87 width=8) (actual time=0.001..0.013 rows=66 loops=1)
+                                    Output: ua_2.id, ua_2.quiz_id, ua_2.mode, ua_2.status, ua_2.score, ua_2.total_questions, ua_2.correct_count, ua_2.incorrect_count, ua_2.accuracy, ua_2.max_streak, ua_2.duration_seconds, ua_2.started_at, ua_2.completed_at
+                              ->  Index Scan using attempt_answers_attempt_id_question_id_key on quiz.attempt_answers aa_2  (cost=0.42..6.92 rows=10 width=9) (actual time=0.023..0.025 rows=10 loops=66)
+                                    Output: aa_2.id, aa_2.attempt_id, aa_2.question_id, aa_2.selected_option, aa_2.is_correct, aa_2.time_spent_ms, aa_2.points_earned, aa_2.streak_at_answer, aa_2.answered_at
+                                    Index Cond: (aa_2.attempt_id = ua_2.id)
+                                    Buffers: shared hit=295
+                InitPlan 6
+                  ->  Aggregate  (cost=616.54..616.57 rows=1 width=32) (actual time=1.731..1.732 rows=1 loops=1)
+                        Output: round(((100.0 * (count(*) FILTER (WHERE aa_3.is_correct))::numeric) / (NULLIF(count(*), 0))::numeric), 2)
+                        Buffers: shared hit=295
+                        ->  Nested Loop  (cost=0.42..612.09 rows=891 width=1) (actual time=0.655..1.081 rows=641 loops=1)
+                              Output: aa_3.is_correct
+                              Buffers: shared hit=295
+                              ->  CTE Scan on user_attempts ua_3  (cost=0.00..1.74 rows=87 width=8) (actual time=0.000..0.011 rows=66 loops=1)
+                                    Output: ua_3.id, ua_3.quiz_id, ua_3.mode, ua_3.status, ua_3.score, ua_3.total_questions, ua_3.correct_count, ua_3.incorrect_count, ua_3.accuracy, ua_3.max_streak, ua_3.duration_seconds, ua_3.started_at, ua_3.completed_at
+                              ->  Index Scan using attempt_answers_attempt_id_question_id_key on quiz.attempt_answers aa_3  (cost=0.42..6.92 rows=10 width=9) (actual time=0.013..0.015 rows=10 loops=66)
+                                    Output: aa_3.id, aa_3.attempt_id, aa_3.question_id, aa_3.selected_option, aa_3.is_correct, aa_3.time_spent_ms, aa_3.points_earned, aa_3.streak_at_answer, aa_3.answered_at
+                                    Index Cond: (aa_3.attempt_id = ua_3.id)
+                                    Buffers: shared hit=295
+                ->  CTE Scan on user_attempts  (cost=0.00..1.74 rows=87 width=40) (actual time=10.258..236.162 rows=66 loops=1)
+                      Output: user_attempts.id, user_attempts.quiz_id, user_attempts.mode, user_attempts.status, user_attempts.score, user_attempts.total_questions, user_attempts.correct_count, user_attempts.incorrect_count, user_attempts.accuracy, user_attempts.max_streak, user_attempts.duration_seconds, user_attempts.started_at, user_attempts.completed_at
+                      Buffers: shared hit=1640
+  InitPlan 8
+    ->  Aggregate  (cost=9.89..9.90 rows=1 width=32) (actual time=31.183..31.188 rows=1 loops=1)
+          Output: jsonb_agg(to_jsonb(ph.*) ORDER BY (COALESCE(ph.completed_at, ph.started_at)) DESC, ph.attempt_id DESC)
+          Buffers: shared hit=2
+          ->  Sort  (cost=9.66..9.74 rows=30 width=168) (actual time=25.131..25.140 rows=30 loops=1)
+                Output: ph.*, ph.completed_at, ph.started_at, ph.attempt_id, (COALESCE(ph.completed_at, ph.started_at))
+                Sort Key: (COALESCE(ph.completed_at, ph.started_at)) DESC, ph.attempt_id DESC
+                Sort Method: quicksort  Memory: 30kB
+                Buffers: shared hit=2
+                ->  Subquery Scan on ph  (cost=8.55..8.93 rows=30 width=168) (actual time=22.082..22.107 rows=30 loops=1)
+                      Output: ph.*, ph.completed_at, ph.started_at, ph.attempt_id, COALESCE(ph.completed_at, ph.started_at)
+                      Buffers: shared hit=2
+                      ->  Limit  (cost=8.55..8.63 rows=30 width=160) (actual time=22.056..22.064 rows=30 loops=1)
+                            Output: ua_4.id, (COALESCE(qz.title, (initcap(replace(ua_4.mode, '_'::text, ' '::text)) || ' Session'::text))), ua_4.mode, ua_4.status, ua_4.score, ua_4.total_questions, ua_4.correct_count, ua_4.accuracy, ua_4.max_streak, ua_4.duration_seconds, ua_4.started_at, ua_4.completed_at, (COALESCE(ua_4.completed_at, ua_4.started_at))
+                            Buffers: shared hit=2
+                            ->  Sort  (cost=8.55..8.77 rows=87 width=160) (actual time=22.054..22.059 rows=30 loops=1)
+                                  Output: ua_4.id, (COALESCE(qz.title, (initcap(replace(ua_4.mode, '_'::text, ' '::text)) || ' Session'::text))), ua_4.mode, ua_4.status, ua_4.score, ua_4.total_questions, ua_4.correct_count, ua_4.accuracy, ua_4.max_streak, ua_4.duration_seconds, ua_4.started_at, ua_4.completed_at, (COALESCE(ua_4.completed_at, ua_4.started_at))
+                                  Sort Key: (COALESCE(ua_4.completed_at, ua_4.started_at)) DESC, ua_4.id DESC
+                                  Sort Method: top-N heapsort  Memory: 32kB
+                                  Buffers: shared hit=2
+                                  ->  Hash Left Join  (cost=3.35..5.98 rows=87 width=160) (actual time=17.375..17.628 rows=66 loops=1)
+                                        Output: ua_4.id, COALESCE(qz.title, (initcap(replace(ua_4.mode, '_'::text, ' '::text)) || ' Session'::text)), ua_4.mode, ua_4.status, ua_4.score, ua_4.total_questions, ua_4.correct_count, ua_4.accuracy, ua_4.max_streak, ua_4.duration_seconds, ua_4.started_at, ua_4.completed_at, COALESCE(ua_4.completed_at, ua_4.started_at)
+                                        Inner Unique: true
+                                        Hash Cond: (ua_4.quiz_id = qz.id)
+                                        Buffers: shared hit=2
+                                        ->  CTE Scan on user_attempts ua_4  (cost=0.00..1.74 rows=87 width=128) (actual time=0.002..0.017 rows=66 loops=1)
+                                              Output: ua_4.id, ua_4.quiz_id, ua_4.mode, ua_4.status, ua_4.score, ua_4.total_questions, ua_4.correct_count, ua_4.incorrect_count, ua_4.accuracy, ua_4.max_streak, ua_4.duration_seconds, ua_4.started_at, ua_4.completed_at
+                                        ->  Hash  (cost=2.60..2.60 rows=60 width=35) (actual time=3.021..3.022 rows=60 loops=1)
+                                              Output: qz.title, qz.id
+                                              Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                                              Buffers: shared hit=2
+                                              ->  Seq Scan on quiz.quizzes qz  (cost=0.00..2.60 rows=60 width=35) (actual time=1.728..1.744 rows=60 loops=1)
+                                                    Output: qz.title, qz.id
+                                                    Buffers: shared hit=2
+  InitPlan 9
+    ->  Aggregate  (cost=967.68..967.69 rows=1 width=32) (actual time=168.316..168.326 rows=1 loops=1)
+          Output: jsonb_agg(to_jsonb(x.*) ORDER BY x.accuracy DESC, x.id)
+          Buffers: shared hit=2224
+          ->  Incremental Sort  (cost=965.62..967.55 rows=25 width=149) (actual time=166.706..166.718 rows=25 loops=1)
+                Output: x.*, x.accuracy, x.id
+                Sort Key: x.accuracy DESC, x.id
+                Presorted Key: x.accuracy
+                Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+                Buffers: shared hit=2224
+                ->  Subquery Scan on x  (cost=965.58..966.43 rows=25 width=149) (actual time=165.197..165.233 rows=25 loops=1)
+                      Output: x.*, x.accuracy, x.id
+                      Buffers: shared hit=2224
+                      ->  WindowAgg  (cost=965.58..966.18 rows=25 width=89) (actual time=165.173..165.200 rows=25 loops=1)
+                            Output: sa.id, sa.name, sa.attempts, sa.questions_answered, sa.correct, sa.incorrect, sa.accuracy, (dense_rank() OVER (?))::integer
+                            Buffers: shared hit=2224
+                            ->  Sort  (cost=965.55..965.62 rows=25 width=85) (actual time=164.496..164.505 rows=25 loops=1)
+                                  Output: sa.id, sa.correct, sa.accuracy, sa.name, sa.attempts, sa.questions_answered, sa.incorrect
+                                  Sort Key: sa.accuracy DESC, sa.correct DESC, sa.id
+                                  Sort Method: quicksort  Memory: 26kB
+                                  Buffers: shared hit=2224
+                                  ->  Subquery Scan on sa  (cost=950.73..964.97 rows=25 width=85) (actual time=163.040..163.253 rows=25 loops=1)
+                                        Output: sa.id, sa.correct, sa.accuracy, sa.name, sa.attempts, sa.questions_answered, sa.incorrect
+                                        Buffers: shared hit=2224
+                                        ->  GroupAggregate  (cost=950.73..964.97 rows=25 width=85) (actual time=163.039..163.247 rows=25 loops=1)
+                                              Output: s.id, s.name, (count(DISTINCT ua_5.id))::integer, (count(aa_4.id))::integer, (count(*) FILTER (WHERE aa_4.is_correct))::integer, (count(*) FILTER (WHERE (NOT aa_4.is_correct)))::integer, COALESCE(round(((100.0 * (count(*) FILTER (WHERE aa_4.is_correct))::numeric) / (NULLIF(count(aa_4.id), 0))::numeric), 2), 0.00)
+                                              Group Key: s.id
+                                              Buffers: shared hit=2224
+                                              ->  Sort  (cost=950.73..952.96 rows=891 width=54) (actual time=163.016..163.061 rows=641 loops=1)
+                                                    Output: s.id, s.name, ua_5.id, aa_4.id, aa_4.is_correct
+                                                    Sort Key: s.id, ua_5.id
+                                                    Sort Method: quicksort  Memory: 75kB
+                                                    Buffers: shared hit=2224
+                                                    ->  Hash Join  (cost=12.90..907.08 rows=891 width=54) (actual time=15.441..157.466 rows=641 loops=1)
+                                                          Output: s.id, s.name, ua_5.id, aa_4.id, aa_4.is_correct
+                                                          Inner Unique: true
+                                                          Hash Cond: (ch.subject_id = s.id)
+                                                          Buffers: shared hit=2224
+                                                          ->  Hash Join  (cost=11.34..902.78 rows=891 width=25) (actual time=10.825..152.565 rows=641 loops=1)
+                                                                Output: ua_5.id, aa_4.id, aa_4.is_correct, ch.subject_id
+                                                                Inner Unique: true
+                                                                Hash Cond: (q.chapter_id = ch.id)
+                                                                Buffers: shared hit=2223
+                                                                ->  Nested Loop  (cost=0.71..889.77 rows=891 width=25) (actual time=2.473..143.728 rows=641 loops=1)
+                                                                      Output: ua_5.id, aa_4.id, aa_4.is_correct, q.chapter_id
+                                                                      Inner Unique: true
+                                                                      Buffers: shared hit=2218
+                                                                      ->  Nested Loop  (cost=0.42..612.09 rows=891 width=25) (actual time=1.172..2.257 rows=641 loops=1)
+                                                                            Output: ua_5.id, aa_4.id, aa_4.is_correct, aa_4.question_id
+                                                                            Buffers: shared hit=295
+                                                                            ->  CTE Scan on user_attempts ua_5  (cost=0.00..1.74 rows=87 width=8) (actual time=0.001..0.048 rows=66 loops=1)
+                                                                                  Output: ua_5.id, ua_5.quiz_id, ua_5.mode, ua_5.status, ua_5.score, ua_5.total_questions, ua_5.correct_count, ua_5.incorrect_count, ua_5.accuracy, ua_5.max_streak, ua_5.duration_seconds, ua_5.started_at, ua_5.completed_at
+                                                                            ->  Index Scan using attempt_answers_attempt_id_question_id_key on quiz.attempt_answers aa_4  (cost=0.42..6.92 rows=10 width=25) (actual time=0.025..0.030 rows=10 loops=66)
+                                                                                  Output: aa_4.id, aa_4.attempt_id, aa_4.question_id, aa_4.selected_option, aa_4.is_correct, aa_4.time_spent_ms, aa_4.points_earned, aa_4.streak_at_answer, aa_4.answered_at
+                                                                                  Index Cond: (aa_4.attempt_id = ua_5.id)
+                                                                                  Buffers: shared hit=295
+                                                                      ->  Index Scan using questions_pkey on quiz.questions q  (cost=0.29..0.31 rows=1 width=16) (actual time=0.220..0.220 rows=1 loops=641)
+                                                                            Output: q.id, q.chapter_id, q.category_id, q.difficulty, q.question_text, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_option, q.explanation, q.points, q.time_limit_seconds, q.created_by, q.created_at, q.updated_at, q.is_active
+                                                                            Index Cond: (q.id = aa_4.question_id)
+                                                                            Buffers: shared hit=1923
+                                                                ->  Hash  (cost=7.50..7.50 rows=250 width=16) (actual time=4.181..4.182 rows=250 loops=1)
+                                                                      Output: ch.id, ch.subject_id
+                                                                      Buckets: 1024  Batches: 1  Memory Usage: 20kB
+                                                                      Buffers: shared hit=5
+                                                                      ->  Seq Scan on quiz.chapters ch  (cost=0.00..7.50 rows=250 width=16) (actual time=1.855..1.899 rows=250 loops=1)
+                                                                            Output: ch.id, ch.subject_id
+                                                                            Buffers: shared hit=5
+                                                          ->  Hash  (cost=1.25..1.25 rows=25 width=37) (actual time=2.338..2.338 rows=25 loops=1)
+                                                                Output: s.id, s.name
+                                                                Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                                                                Buffers: shared hit=1
+                                                                ->  Seq Scan on quiz.subjects s  (cost=0.00..1.25 rows=25 width=37) (actual time=1.158..1.163 rows=25 loops=1)
+                                                                      Output: s.id, s.name
+                                                                      Buffers: shared hit=1
+  InitPlan 10
+    ->  Aggregate  (cost=1006.42..1006.43 rows=1 width=32) (actual time=33.271..33.278 rows=1 loops=1)
+          Output: jsonb_agg(to_jsonb(x_1.*) ORDER BY x_1.accuracy DESC, x_1.id)
+          Buffers: shared hit=2224
+          ->  Sort  (cost=999.74..1001.97 rows=891 width=174) (actual time=18.617..18.655 rows=234 loops=1)
+                Output: x_1.*, x_1.accuracy, x_1.id
+                Sort Key: x_1.accuracy DESC, x_1.id
+                Sort Method: quicksort  Memory: 60kB
+                Buffers: shared hit=2224
+                ->  Subquery Scan on x_1  (cost=918.22..956.08 rows=891 width=174) (actual time=15.031..15.283 rows=234 loops=1)
+                      Output: x_1.*, x_1.accuracy, x_1.id
+                      Buffers: shared hit=2224
+                      ->  HashAggregate  (cost=918.22..947.17 rows=891 width=122) (actual time=15.009..15.178 rows=234 loops=1)
+                            Output: ch_1.id, ch_1.name, s_1.id, s_1.name, (count(aa_5.id))::integer, (count(*) FILTER (WHERE aa_5.is_correct))::integer, (count(*) FILTER (WHERE (NOT aa_5.is_correct)))::integer, COALESCE(round(((100.0 * (count(*) FILTER (WHERE aa_5.is_correct))::numeric) / (NULLIF(count(aa_5.id), 0))::numeric), 2), 0.00)
+                            Group Key: ch_1.id, s_1.id
+                            Batches: 1  Memory Usage: 105kB
+                            Buffers: shared hit=2224
+                            ->  Hash Join  (cost=12.90..907.08 rows=891 width=87) (actual time=10.208..13.291 rows=641 loops=1)
+                                  Output: ch_1.id, s_1.id, ch_1.name, s_1.name, aa_5.id, aa_5.is_correct
+                                  Inner Unique: true
+                                  Hash Cond: (ch_1.subject_id = s_1.id)
+                                  Buffers: shared hit=2224
+                                  ->  Hash Join  (cost=11.34..902.78 rows=891 width=58) (actual time=6.999..9.920 rows=641 loops=1)
+                                        Output: aa_5.id, aa_5.is_correct, ch_1.id, ch_1.name, ch_1.subject_id
+                                        Inner Unique: true
+                                        Hash Cond: (q_1.chapter_id = ch_1.id)
+                                        Buffers: shared hit=2223
+                                        ->  Nested Loop  (cost=0.71..889.77 rows=891 width=17) (actual time=1.358..4.071 rows=641 loops=1)
+                                              Output: aa_5.id, aa_5.is_correct, q_1.chapter_id
+                                              Inner Unique: true
+                                              Buffers: shared hit=2218
+                                              ->  Nested Loop  (cost=0.42..612.09 rows=891 width=17) (actual time=0.713..1.380 rows=641 loops=1)
+                                                    Output: aa_5.id, aa_5.is_correct, aa_5.question_id
+                                                    Buffers: shared hit=295
+                                                    ->  CTE Scan on user_attempts ua_6  (cost=0.00..1.74 rows=87 width=8) (actual time=0.001..0.018 rows=66 loops=1)
+                                                          Output: ua_6.id, ua_6.quiz_id, ua_6.mode, ua_6.status, ua_6.score, ua_6.total_questions, ua_6.correct_count, ua_6.incorrect_count, ua_6.accuracy, ua_6.max_streak, ua_6.duration_seconds, ua_6.started_at, ua_6.completed_at
+                                                    ->  Index Scan using attempt_answers_attempt_id_question_id_key on quiz.attempt_answers aa_5  (cost=0.42..6.92 rows=10 width=25) (actual time=0.016..0.019 rows=10 loops=66)
+                                                          Output: aa_5.id, aa_5.attempt_id, aa_5.question_id, aa_5.selected_option, aa_5.is_correct, aa_5.time_spent_ms, aa_5.points_earned, aa_5.streak_at_answer, aa_5.answered_at
+                                                          Index Cond: (aa_5.attempt_id = ua_6.id)
+                                                          Buffers: shared hit=295
+                                              ->  Index Scan using questions_pkey on quiz.questions q_1  (cost=0.29..0.31 rows=1 width=16) (actual time=0.004..0.004 rows=1 loops=641)
+                                                    Output: q_1.id, q_1.chapter_id, q_1.category_id, q_1.difficulty, q_1.question_text, q_1.option_a, q_1.option_b, q_1.option_c, q_1.option_d, q_1.correct_option, q_1.explanation, q_1.points, q_1.time_limit_seconds, q_1.created_by, q_1.created_at, q_1.updated_at, q_1.is_active
+                                                    Index Cond: (q_1.id = aa_5.question_id)
+                                                    Buffers: shared hit=1923
+                                        ->  Hash  (cost=7.50..7.50 rows=250 width=49) (actual time=1.972..1.972 rows=250 loops=1)
+                                              Output: ch_1.id, ch_1.name, ch_1.subject_id
+                                              Buckets: 1024  Batches: 1  Memory Usage: 29kB
+                                              Buffers: shared hit=5
+                                              ->  Seq Scan on quiz.chapters ch_1  (cost=0.00..7.50 rows=250 width=49) (actual time=1.246..1.289 rows=250 loops=1)
+                                                    Output: ch_1.id, ch_1.name, ch_1.subject_id
+                                                    Buffers: shared hit=5
+                                  ->  Hash  (cost=1.25..1.25 rows=25 width=37) (actual time=1.323..1.323 rows=25 loops=1)
+                                        Output: s_1.id, s_1.name
+                                        Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                                        Buffers: shared hit=1
+                                        ->  Seq Scan on quiz.subjects s_1  (cost=0.00..1.25 rows=25 width=37) (actual time=0.612..0.616 rows=25 loops=1)
+                                              Output: s_1.id, s_1.name
+                                              Buffers: shared hit=1
+  InitPlan 11
+    ->  Aggregate  (cost=955.49..955.50 rows=1 width=32) (actual time=6.174..6.180 rows=1 loops=1)
+          Output: jsonb_agg(to_jsonb(x_2.*) ORDER BY x_2.accuracy DESC, x_2.id)
+          Buffers: shared hit=2219
+          ->  Sort  (cost=955.11..955.24 rows=50 width=128) (actual time=4.066..4.077 rows=50 loops=1)
+                Output: x_2.*, x_2.accuracy, x_2.id
+                Sort Key: x_2.accuracy DESC, x_2.id
+                Sort Method: quicksort  Memory: 30kB
+                Buffers: shared hit=2219
+                ->  Subquery Scan on x_2  (cost=938.09..953.70 rows=50 width=128) (actual time=3.780..4.023 rows=50 loops=1)
+                      Output: x_2.*, x_2.accuracy, x_2.id
+                      Buffers: shared hit=2219
+                      ->  GroupAggregate  (cost=938.09..953.20 rows=50 width=80) (actual time=3.768..3.995 rows=50 loops=1)
+                            Output: c.id, c.name, (count(DISTINCT ua_7.id))::integer, (count(aa_6.id))::integer, (count(*) FILTER (WHERE aa_6.is_correct))::integer, (count(*) FILTER (WHERE (NOT aa_6.is_correct)))::integer, COALESCE(round(((100.0 * (count(*) FILTER (WHERE aa_6.is_correct))::numeric) / (NULLIF(count(aa_6.id), 0))::numeric), 2), 0.00)
+                            Group Key: c.id
+                            Buffers: shared hit=2219
+                            ->  Sort  (cost=938.09..940.32 rows=891 width=49) (actual time=3.269..3.321 rows=641 loops=1)
+                                  Output: c.id, c.name, ua_7.id, aa_6.id, aa_6.is_correct
+                                  Sort Key: c.id, ua_7.id
+                                  Sort Method: quicksort  Memory: 72kB
+                                  Buffers: shared hit=2219
+                                  ->  Hash Join  (cost=2.84..894.43 rows=891 width=49) (actual time=0.120..2.905 rows=641 loops=1)
+                                        Output: c.id, c.name, ua_7.id, aa_6.id, aa_6.is_correct
+                                        Inner Unique: true
+                                        Hash Cond: (q_2.category_id = c.id)
+                                        Buffers: shared hit=2219
+                                        ->  Nested Loop  (cost=0.71..889.77 rows=891 width=25) (actual time=0.053..2.653 rows=641 loops=1)
+                                              Output: ua_7.id, aa_6.id, aa_6.is_correct, q_2.category_id
+                                              Inner Unique: true
+                                              Buffers: shared hit=2218
+                                              ->  Nested Loop  (cost=0.42..612.09 rows=891 width=25) (actual time=0.039..0.688 rows=641 loops=1)
+                                                    Output: ua_7.id, aa_6.id, aa_6.is_correct, aa_6.question_id
+                                                    Buffers: shared hit=295
+                                                    ->  CTE Scan on user_attempts ua_7  (cost=0.00..1.74 rows=87 width=8) (actual time=0.001..0.015 rows=66 loops=1)
+                                                          Output: ua_7.id, ua_7.quiz_id, ua_7.mode, ua_7.status, ua_7.score, ua_7.total_questions, ua_7.correct_count, ua_7.incorrect_count, ua_7.accuracy, ua_7.max_streak, ua_7.duration_seconds, ua_7.started_at, ua_7.completed_at
+                                                    ->  Index Scan using attempt_answers_attempt_id_question_id_key on quiz.attempt_answers aa_6  (cost=0.42..6.92 rows=10 width=25) (actual time=0.005..0.008 rows=10 loops=66)
+                                                          Output: aa_6.id, aa_6.attempt_id, aa_6.question_id, aa_6.selected_option, aa_6.is_correct, aa_6.time_spent_ms, aa_6.points_earned, aa_6.streak_at_answer, aa_6.answered_at
+                                                          Index Cond: (aa_6.attempt_id = ua_7.id)
+                                                          Buffers: shared hit=295
+                                              ->  Index Scan using questions_pkey on quiz.questions q_2  (cost=0.29..0.31 rows=1 width=16) (actual time=0.003..0.003 rows=1 loops=641)
+                                                    Output: q_2.id, q_2.chapter_id, q_2.category_id, q_2.difficulty, q_2.question_text, q_2.option_a, q_2.option_b, q_2.option_c, q_2.option_d, q_2.correct_option, q_2.explanation, q_2.points, q_2.time_limit_seconds, q_2.created_by, q_2.created_at, q_2.updated_at, q_2.is_active
+                                                    Index Cond: (q_2.id = aa_6.question_id)
+                                                    Buffers: shared hit=1923
+                                        ->  Hash  (cost=1.50..1.50 rows=50 width=32) (actual time=0.046..0.047 rows=50 loops=1)
+                                              Output: c.id, c.name
+                                              Buckets: 1024  Batches: 1  Memory Usage: 12kB
+                                              Buffers: shared hit=1
+                                              ->  Seq Scan on quiz.categories c  (cost=0.00..1.50 rows=50 width=32) (actual time=0.025..0.031 rows=50 loops=1)
+                                                    Output: c.id, c.name
+                                                    Buffers: shared hit=1
+  InitPlan 12
+    ->  Aggregate  (cost=901.24..901.25 rows=1 width=32) (actual time=8.314..8.317 rows=1 loops=1)
+          Output: jsonb_agg(to_jsonb(x_3.*) ORDER BY x_3.difficulty)
+          Buffers: shared hit=2218
+          ->  Sort  (cost=901.20..901.21 rows=5 width=36) (actual time=7.675..7.679 rows=5 loops=1)
+                Output: x_3.*, x_3.difficulty
+                Sort Key: x_3.difficulty
+                Sort Method: quicksort  Memory: 25kB
+                Buffers: shared hit=2218
+                ->  Subquery Scan on x_3  (cost=900.91..901.14 rows=5 width=36) (actual time=5.056..5.073 rows=5 loops=1)
+                      Output: x_3.*, x_3.difficulty
+                      Buffers: shared hit=2218
+                      ->  HashAggregate  (cost=900.91..901.09 rows=5 width=82) (actual time=5.046..5.060 rows=5 loops=1)
+                            Output: q_3.difficulty, (count(aa_7.id))::integer, (count(*) FILTER (WHERE aa_7.is_correct))::integer, (count(*) FILTER (WHERE (NOT aa_7.is_correct)))::integer, COALESCE(round(((100.0 * (count(*) FILTER (WHERE aa_7.is_correct))::numeric) / (NULLIF(count(aa_7.id), 0))::numeric), 2), 0.00), COALESCE(round(avg(aa_7.time_spent_ms), 2), 0.00)
+                            Group Key: q_3.difficulty
+                            Batches: 1  Memory Usage: 24kB
+                            Buffers: shared hit=2218
+                            ->  Nested Loop  (cost=0.71..889.77 rows=891 width=19) (actual time=2.302..4.755 rows=641 loops=1)
+                                  Output: q_3.difficulty, aa_7.id, aa_7.is_correct, aa_7.time_spent_ms
+                                  Inner Unique: true
+                                  Buffers: shared hit=2218
+                                  ->  Nested Loop  (cost=0.42..612.09 rows=891 width=21) (actual time=1.210..1.846 rows=641 loops=1)
+                                        Output: aa_7.id, aa_7.is_correct, aa_7.time_spent_ms, aa_7.question_id
+                                        Buffers: shared hit=295
+                                        ->  CTE Scan on user_attempts ua_8  (cost=0.00..1.74 rows=87 width=8) (actual time=0.001..0.017 rows=66 loops=1)
+                                              Output: ua_8.id, ua_8.quiz_id, ua_8.mode, ua_8.status, ua_8.score, ua_8.total_questions, ua_8.correct_count, ua_8.incorrect_count, ua_8.accuracy, ua_8.max_streak, ua_8.duration_seconds, ua_8.started_at, ua_8.completed_at
+                                        ->  Index Scan using attempt_answers_attempt_id_question_id_key on quiz.attempt_answers aa_7  (cost=0.42..6.92 rows=10 width=29) (actual time=0.023..0.026 rows=10 loops=66)
+                                              Output: aa_7.id, aa_7.attempt_id, aa_7.question_id, aa_7.selected_option, aa_7.is_correct, aa_7.time_spent_ms, aa_7.points_earned, aa_7.streak_at_answer, aa_7.answered_at
+                                              Index Cond: (aa_7.attempt_id = ua_8.id)
+                                              Buffers: shared hit=295
+                                  ->  Index Scan using questions_pkey on quiz.questions q_3  (cost=0.29..0.31 rows=1 width=14) (actual time=0.004..0.004 rows=1 loops=641)
+                                        Output: q_3.id, q_3.chapter_id, q_3.category_id, q_3.difficulty, q_3.question_text, q_3.option_a, q_3.option_b, q_3.option_c, q_3.option_d, q_3.correct_option, q_3.explanation, q_3.points, q_3.time_limit_seconds, q_3.created_by, q_3.created_at, q_3.updated_at, q_3.is_active
+                                        Index Cond: (q_3.id = aa_7.question_id)
+                                        Buffers: shared hit=1923
+  InitPlan 13
+    ->  Aggregate  (cost=937.33..937.34 rows=1 width=32) (actual time=24.097..24.105 rows=1 loops=1)
+          Output: jsonb_agg(to_jsonb(x_4.*) ORDER BY x_4.answered_at DESC, x_4.attempt_answer_id DESC)
+          Buffers: shared hit=2225
+          ->  Subquery Scan on x_4  (cost=936.89..937.20 rows=25 width=284) (actual time=20.523..20.561 rows=25 loops=1)
+                Output: x_4.*, x_4.answered_at, x_4.attempt_answer_id
+                Buffers: shared hit=2225
+                ->  Limit  (cost=936.89..936.95 rows=25 width=244) (actual time=20.484..20.499 rows=25 loops=1)
+                      Output: aa_8.id, q_4.id, q_4.question_text, q_4.difficulty, c_1.name, ch_2.name, s_2.name, aa_8.selected_option, aa_8.is_correct, aa_8.time_spent_ms, aa_8.points_earned, aa_8.answered_at
+                      Buffers: shared hit=2225
+                      ->  Sort  (cost=936.89..939.11 rows=891 width=244) (actual time=20.482..20.493 rows=25 loops=1)
+                            Output: aa_8.id, q_4.id, q_4.question_text, q_4.difficulty, c_1.name, ch_2.name, s_2.name, aa_8.selected_option, aa_8.is_correct, aa_8.time_spent_ms, aa_8.points_earned, aa_8.answered_at
+                            Sort Key: aa_8.answered_at DESC, aa_8.id DESC
+                            Sort Method: top-N heapsort  Memory: 43kB
+                            Buffers: shared hit=2225
+                            ->  Hash Join  (cost=15.03..911.74 rows=891 width=244) (actual time=13.695..17.016 rows=641 loops=1)
+                                  Output: aa_8.id, q_4.id, q_4.question_text, q_4.difficulty, c_1.name, ch_2.name, s_2.name, aa_8.selected_option, aa_8.is_correct, aa_8.time_spent_ms, aa_8.points_earned, aa_8.answered_at
+                                  Inner Unique: true
+                                  Hash Cond: (ch_2.subject_id = s_2.id)
+                                  Buffers: shared hit=2225
+                                  ->  Hash Join  (cost=13.46..907.44 rows=891 width=223) (actual time=10.771..13.927 rows=641 loops=1)
+                                        Output: aa_8.id, aa_8.selected_option, aa_8.is_correct, aa_8.time_spent_ms, aa_8.points_earned, aa_8.answered_at, q_4.id, q_4.question_text, q_4.difficulty, c_1.name, ch_2.name, ch_2.subject_id
+                                        Inner Unique: true
+                                        Hash Cond: (q_4.chapter_id = ch_2.id)
+                                        Buffers: shared hit=2224
+                                        ->  Hash Join  (cost=2.84..894.43 rows=891 width=190) (actual time=6.846..9.790 rows=641 loops=1)
+                                              Output: aa_8.id, aa_8.selected_option, aa_8.is_correct, aa_8.time_spent_ms, aa_8.points_earned, aa_8.answered_at, q_4.id, q_4.question_text, q_4.difficulty, q_4.chapter_id, c_1.name
+                                              Inner Unique: true
+                                              Hash Cond: (q_4.category_id = c_1.id)
+                                              Buffers: shared hit=2219
+                                              ->  Nested Loop  (cost=0.71..889.77 rows=891 width=174) (actual time=1.951..4.697 rows=641 loops=1)
+                                                    Output: aa_8.id, aa_8.selected_option, aa_8.is_correct, aa_8.time_spent_ms, aa_8.points_earned, aa_8.answered_at, q_4.id, q_4.question_text, q_4.difficulty, q_4.category_id, q_4.chapter_id
+                                                    Inner Unique: true
+                                                    Buffers: shared hit=2218
+                                                    ->  Nested Loop  (cost=0.42..612.09 rows=891 width=35) (actual time=0.695..1.386 rows=641 loops=1)
+                                                          Output: aa_8.id, aa_8.selected_option, aa_8.is_correct, aa_8.time_spent_ms, aa_8.points_earned, aa_8.answered_at, aa_8.question_id
+                                                          Buffers: shared hit=295
+                                                          ->  CTE Scan on user_attempts ua_9  (cost=0.00..1.74 rows=87 width=8) (actual time=0.001..0.017 rows=66 loops=1)
+                                                                Output: ua_9.id, ua_9.quiz_id, ua_9.mode, ua_9.status, ua_9.score, ua_9.total_questions, ua_9.correct_count, ua_9.incorrect_count, ua_9.accuracy, ua_9.max_streak, ua_9.duration_seconds, ua_9.started_at, ua_9.completed_at
+                                                          ->  Index Scan using attempt_answers_attempt_id_question_id_key on quiz.attempt_answers aa_8  (cost=0.42..6.92 rows=10 width=43) (actual time=0.016..0.018 rows=10 loops=66)
+                                                                Output: aa_8.id, aa_8.attempt_id, aa_8.question_id, aa_8.selected_option, aa_8.is_correct, aa_8.time_spent_ms, aa_8.points_earned, aa_8.streak_at_answer, aa_8.answered_at
+                                                                Index Cond: (aa_8.attempt_id = ua_9.id)
+                                                                Buffers: shared hit=295
+                                                    ->  Index Scan using questions_pkey on quiz.questions q_4  (cost=0.29..0.31 rows=1 width=147) (actual time=0.005..0.005 rows=1 loops=641)
+                                                          Output: q_4.id, q_4.chapter_id, q_4.category_id, q_4.difficulty, q_4.question_text, q_4.option_a, q_4.option_b, q_4.option_c, q_4.option_d, q_4.correct_option, q_4.explanation, q_4.points, q_4.time_limit_seconds, q_4.created_by, q_4.created_at, q_4.updated_at, q_4.is_active
+                                                          Index Cond: (q_4.id = aa_8.question_id)
+                                                          Buffers: shared hit=1923
+                                              ->  Hash  (cost=1.50..1.50 rows=50 width=32) (actual time=2.480..2.481 rows=50 loops=1)
+                                                    Output: c_1.name, c_1.id
+                                                    Buckets: 1024  Batches: 1  Memory Usage: 12kB
+                                                    Buffers: shared hit=1
+                                                    ->  Seq Scan on quiz.categories c_1  (cost=0.00..1.50 rows=50 width=32) (actual time=1.825..1.833 rows=50 loops=1)
+                                                          Output: c_1.name, c_1.id
+                                                          Buffers: shared hit=1
+                                        ->  Hash  (cost=7.50..7.50 rows=250 width=49) (actual time=1.989..1.990 rows=250 loops=1)
+                                              Output: ch_2.name, ch_2.id, ch_2.subject_id
+                                              Buckets: 1024  Batches: 1  Memory Usage: 29kB
+                                              Buffers: shared hit=5
+                                              ->  Seq Scan on quiz.chapters ch_2  (cost=0.00..7.50 rows=250 width=49) (actual time=0.645..0.693 rows=250 loops=1)
+                                                    Output: ch_2.name, ch_2.id, ch_2.subject_id
+                                                    Buffers: shared hit=5
+                                  ->  Hash  (cost=1.25..1.25 rows=25 width=37) (actual time=1.269..1.269 rows=25 loops=1)
+                                        Output: s_2.name, s_2.id
+                                        Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                                        Buffers: shared hit=1
+                                        ->  Seq Scan on quiz.subjects s_2  (cost=0.00..1.25 rows=25 width=37) (actual time=0.646..0.650 rows=25 loops=1)
+                                              Output: s_2.name, s_2.id
+                                              Buffers: shared hit=1
+Settings: jit = 'off', effective_cache_size = '384MB', effective_io_concurrency = '200', max_parallel_workers = '2', max_parallel_workers_per_gather = '1', random_page_cost = '1.1', work_mem = '2184kB', search_path = 'public, extensions'
+Query Identifier: -2090269160521548299
+Planning:
+  Buffers: shared hit=304
+Planning Time: 62.125 ms
+Execution Time: 655.480 ms

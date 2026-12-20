@@ -1,0 +1,17 @@
+.env
+.env.local
+.env.*.local
+node_modules/
+frontend/node_modules/
+frontend/dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+load_testing/results/*.json
+load_testing/results/*.csv
+load_testing/results/test_accounts.json
+!load_testing/results/.gitkeep
+QUIZARENA_FINAL/
+*.zip
+.DS_Store
+Thumbs.db

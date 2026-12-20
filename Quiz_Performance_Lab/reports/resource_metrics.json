@@ -1,0 +1,417 @@
+{
+  "tables": [
+    {
+      "idx_scan": 47,
+      "seq_scan": 19,
+      "index_size": "51 MB",
+      "table_name": "attempt_answers",
+      "total_size": "123 MB",
+      "dead_tuples": 0,
+      "total_bytes": 129466368,
+      "estimated_rows": 989937
+    },
+    {
+      "idx_scan": 989954,
+      "seq_scan": 23,
+      "index_size": "1112 kB",
+      "table_name": "questions",
+      "total_size": "29 MB",
+      "dead_tuples": 0,
+      "total_bytes": 30621696,
+      "estimated_rows": 50000
+    },
+    {
+      "idx_scan": 1025297,
+      "seq_scan": 24,
+      "index_size": "2208 kB",
+      "table_name": "quiz_attempts",
+      "total_size": "15 MB",
+      "dead_tuples": 0,
+      "total_bytes": 15736832,
+      "estimated_rows": 100001
+    },
+    {
+      "idx_scan": 0,
+      "seq_scan": 16,
+      "index_size": "1584 kB",
+      "table_name": "leaderboard_entries",
+      "total_size": "5496 kB",
+      "dead_tuples": 0,
+      "total_bytes": 5627904,
+      "estimated_rows": 35358
+    },
+    {
+      "idx_scan": 145240,
+      "seq_scan": 17,
+      "index_size": "1256 kB",
+      "table_name": "app_users",
+      "total_size": "2776 kB",
+      "dead_tuples": 0,
+      "total_bytes": 2842624,
+      "estimated_rows": 10001
+    },
+    {
+      "idx_scan": 9853,
+      "seq_scan": 2,
+      "index_size": "320 kB",
+      "table_name": "user_performance",
+      "total_size": "1408 kB",
+      "dead_tuples": 0,
+      "total_bytes": 1441792,
+      "estimated_rows": 9846
+    },
+    {
+      "idx_scan": 50057,
+      "seq_scan": 40,
+      "index_size": "64 kB",
+      "table_name": "chapters",
+      "total_size": "136 kB",
+      "dead_tuples": 0,
+      "total_bytes": 139264,
+      "estimated_rows": 250
+    },
+    {
+      "idx_scan": 90319,
+      "seq_scan": 38,
+      "index_size": "32 kB",
+      "table_name": "quizzes",
+      "total_size": "80 kB",
+      "dead_tuples": 0,
+      "total_bytes": 81920,
+      "estimated_rows": 60
+    },
+    {
+      "idx_scan": 476,
+      "seq_scan": 27,
+      "index_size": "48 kB",
+      "table_name": "subjects",
+      "total_size": "64 kB",
+      "dead_tuples": 0,
+      "total_bytes": 65536,
+      "estimated_rows": 25
+    },
+    {
+      "idx_scan": 50112,
+      "seq_scan": 38,
+      "index_size": "48 kB",
+      "table_name": "categories",
+      "total_size": "64 kB",
+      "dead_tuples": 0,
+      "total_bytes": 65536,
+      "estimated_rows": 50
+    },
+    {
+      "idx_scan": 31,
+      "seq_scan": 3,
+      "index_size": "48 kB",
+      "table_name": "quiz_questions",
+      "total_size": "56 kB",
+      "dead_tuples": 0,
+      "total_bytes": 57344,
+      "estimated_rows": 15
+    },
+    {
+      "idx_scan": 0,
+      "seq_scan": 2,
+      "index_size": "16 kB",
+      "table_name": "live_rooms",
+      "total_size": "24 kB",
+      "dead_tuples": 0,
+      "total_bytes": 24576,
+      "estimated_rows": 0
+    },
+    {
+      "idx_scan": 0,
+      "seq_scan": 2,
+      "index_size": "16 kB",
+      "table_name": "live_room_participants",
+      "total_size": "16 kB",
+      "dead_tuples": 0,
+      "total_bytes": 16384,
+      "estimated_rows": 0
+    }
+  ],
+  "indexes": [
+    {
+      "idx_scan": 47,
+      "idx_bytes": 31236096,
+      "index_name": "attempt_answers_attempt_id_question_id_key",
+      "index_size": "30 MB",
+      "table_name": "attempt_answers",
+      "idx_tup_read": 2,
+      "idx_tup_fetch": 2
+    },
+    {
+      "idx_scan": 0,
+      "idx_bytes": 22257664,
+      "index_name": "attempt_answers_pkey",
+      "index_size": "21 MB",
+      "table_name": "attempt_answers",
+      "idx_tup_read": 498399,
+      "idx_tup_fetch": 0
+    },
+    {
+      "idx_scan": 1025297,
+      "idx_bytes": 2260992,
+      "index_name": "quiz_attempts_pkey",
+      "index_size": "2208 kB",
+      "table_name": "quiz_attempts",
+      "idx_tup_read": 1025297,
+      "idx_tup_fetch": 1025297
+    },
+    {
+      "idx_scan": 989954,
+      "idx_bytes": 1138688,
+      "index_name": "questions_pkey",
+      "index_size": "1112 kB",
+      "table_name": "questions",
+      "idx_tup_read": 989954,
+      "idx_tup_fetch": 989954
+    },
+    {
+      "idx_scan": 0,
+      "idx_bytes": 876544,
+      "index_name": "app_users_email_key",
+      "index_size": "856 kB",
+      "table_name": "app_users",
+      "idx_tup_read": 0,
+      "idx_tup_fetch": 0
+    },
+    {
+      "idx_scan": 0,
+      "idx_bytes": 811008,
+      "index_name": "leaderboard_entries_attempt_id_key",
+      "index_size": "792 kB",
+      "table_name": "leaderboard_entries",
+      "idx_tup_read": 0,
+      "idx_tup_fetch": 0
+    },
+    {
+      "idx_scan": 0,
+      "idx_bytes": 811008,
+      "index_name": "leaderboard_entries_pkey",
+      "index_size": "792 kB",
+      "table_name": "leaderboard_entries",
+      "idx_tup_read": 0,
+      "idx_tup_fetch": 0
+    },
+    {
+      "idx_scan": 145240,
+      "idx_bytes": 409600,
+      "index_name": "app_users_pkey",
+      "index_size": "400 kB",
+      "table_name": "app_users",
+      "idx_tup_read": 145236,
+      "idx_tup_fetch": 145236
+    },
+    {
+      "idx_scan": 9853,
+      "idx_bytes": 327680,
+      "index_name": "user_performance_pkey",
+      "index_size": "320 kB",
+      "table_name": "user_performance",
+      "idx_tup_read": 4,
+      "idx_tup_fetch": 4
+    },
+    {
+      "idx_scan": 30,
+      "idx_bytes": 32768,
+      "index_name": "chapters_subject_id_name_key",
+      "index_size": "32 kB",
+      "table_name": "chapters",
+      "idx_tup_read": 55,
+      "idx_tup_fetch": 52
+    },
+    {
+      "idx_scan": 0,
+      "idx_bytes": 16384,
+      "index_name": "quiz_questions_pkey",
+      "index_size": "16 kB",
+      "table_name": "quiz_questions",
+      "idx_tup_read": 0,
+      "idx_tup_fetch": 0
+    },
+    {
+      "idx_scan": 30,
+      "idx_bytes": 16384,
+      "index_name": "quiz_questions_quiz_id_question_id_key",
+      "index_size": "16 kB",
+      "table_name": "quiz_questions",
+      "idx_tup_read": 15,
+      "idx_tup_fetch": 15
+    },
+    {
+      "idx_scan": 1,
+      "idx_bytes": 16384,
+      "index_name": "quiz_questions_quiz_id_question_order_key",
+      "index_size": "16 kB",
+      "table_name": "quiz_questions",
+      "idx_tup_read": 0,
+      "idx_tup_fetch": 0
+    },
+    {
+      "idx_scan": 16,
+      "idx_bytes": 16384,
+      "index_name": "quizzes_slug_key",
+      "index_size": "16 kB",
+      "table_name": "quizzes",
+      "idx_tup_read": 10,
+      "idx_tup_fetch": 10
+    },
+    {
+      "idx_scan": 394,
+      "idx_bytes": 16384,
+      "index_name": "subjects_pkey",
+      "index_size": "16 kB",
+      "table_name": "subjects",
+      "idx_tup_read": 418,
+      "idx_tup_fetch": 418
+    },
+    {
+      "idx_scan": 9,
+      "idx_bytes": 16384,
+      "index_name": "subjects_name_key",
+      "index_size": "16 kB",
+      "table_name": "subjects",
+      "idx_tup_read": 45,
+      "idx_tup_fetch": 45
+    },
+    {
+      "idx_scan": 73,
+      "idx_bytes": 16384,
+      "index_name": "subjects_slug_key",
+      "index_size": "16 kB",
+      "table_name": "subjects",
+      "idx_tup_read": 68,
+      "idx_tup_fetch": 68
+    },
+    {
+      "idx_scan": 50002,
+      "idx_bytes": 16384,
+      "index_name": "chapters_pkey",
+      "index_size": "16 kB",
+      "table_name": "chapters",
+      "idx_tup_read": 50251,
+      "idx_tup_fetch": 50251
+    },
+    {
+      "idx_scan": 25,
+      "idx_bytes": 16384,
+      "index_name": "chapters_subject_id_chapter_number_key",
+      "index_size": "16 kB",
+      "table_name": "chapters",
+      "idx_tup_read": 13,
+      "idx_tup_fetch": 13
+    },
+    {
+      "idx_scan": 50062,
+      "idx_bytes": 16384,
+      "index_name": "categories_pkey",
+      "index_size": "16 kB",
+      "table_name": "categories",
+      "idx_tup_read": 50111,
+      "idx_tup_fetch": 50111
+    },
+    {
+      "idx_scan": 6,
+      "idx_bytes": 16384,
+      "index_name": "categories_name_key",
+      "index_size": "16 kB",
+      "table_name": "categories",
+      "idx_tup_read": 300,
+      "idx_tup_fetch": 48
+    },
+    {
+      "idx_scan": 44,
+      "idx_bytes": 16384,
+      "index_name": "categories_slug_key",
+      "index_size": "16 kB",
+      "table_name": "categories",
+      "idx_tup_read": 36,
+      "idx_tup_fetch": 36
+    },
+    {
+      "idx_scan": 90303,
+      "idx_bytes": 16384,
+      "index_name": "quizzes_pkey",
+      "index_size": "16 kB",
+      "table_name": "quizzes",
+      "idx_tup_read": 90362,
+      "idx_tup_fetch": 90362
+    },
+    {
+      "idx_scan": 0,
+      "idx_bytes": 8192,
+      "index_name": "live_rooms_pkey",
+      "index_size": "8192 bytes",
+      "table_name": "live_rooms",
+      "idx_tup_read": 0,
+      "idx_tup_fetch": 0
+    },
+    {
+      "idx_scan": 0,
+      "idx_bytes": 8192,
+      "index_name": "live_rooms_room_code_key",
+      "index_size": "8192 bytes",
+      "table_name": "live_rooms",
+      "idx_tup_read": 0,
+      "idx_tup_fetch": 0
+    },
+    {
+      "idx_scan": 0,
+      "idx_bytes": 8192,
+      "index_name": "live_room_participants_pkey",
+      "index_size": "8192 bytes",
+      "table_name": "live_room_participants",
+      "idx_tup_read": 0,
+      "idx_tup_fetch": 0
+    },
+    {
+      "idx_scan": 0,
+      "idx_bytes": 8192,
+      "index_name": "live_room_participants_room_id_user_id_key",
+      "index_size": "8192 bytes",
+      "table_name": "live_room_participants",
+      "idx_tup_read": 0,
+      "idx_tup_fetch": 0
+    }
+  ],
+  "connections": {
+    "idle": 5,
+    "total": 7,
+    "active": 1,
+    "max_connections": 60
+  },
+  "buffer_stats": {
+    "blks_hit": 16796182,
+    "blks_read": 3162,
+    "deadlocks": 0,
+    "temp_bytes": 7518016,
+    "temp_files": 2,
+    "xact_commit": 30345,
+    "xact_rollback": 19
+  },
+  "host_metrics": {
+    "memory_usage": "Not available through the current monitoring interface.",
+    "cpu_utilization": "Not available through the current monitoring interface.",
+    "disk_reads_iops": "Not available through the current monitoring interface.",
+    "disk_writes_iops": "Not available through the current monitoring interface."
+  },
+  "tables_count": 13,
+  "dataset_counts": {
+    "users": 10001,
+    "answers": 989937,
+    "quizzes": 60,
+    "attempts": 100001,
+    "chapters": 250,
+    "subjects": 25,
+    "questions": 50000,
+    "categories": 50
+  },
+  "cache_hit_ratio": 99.98,
+  "postgres_version": "PostgreSQL 17.12 on aarch64-unknown-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit",
+  "database_size_bytes": 198760115,
+  "database_size_pretty": "190 MB",
+  "quiz_indexes_size_bytes": 60407808,
+  "quiz_indexes_size_pretty": "58 MB"
+}

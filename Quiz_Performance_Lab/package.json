@@ -1,0 +1,23 @@
+{
+  "name": "quiz-arena",
+  "version": "1.0.0",
+  "private": true,
+  "description": "QUIZARENA — Competitive Quiz Platform & Supabase PostgreSQL Performance Lab",
+  "main": "server.js",
+  "scripts": {
+    "postinstall": "node scripts/install-deps.js --frontend-only",
+    "start": "node server.js",
+    "dev": "node scripts/dev.js",
+    "dev:server": "node server.js",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "node scripts/install-deps.js --ensure-frontend && npm --prefix frontend run build",
+    "typecheck": "node scripts/install-deps.js --ensure-frontend && npm --prefix frontend run typecheck",
+    "install:all": "node scripts/install-deps.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "pg": "^8.23.1"
+  }
+}
