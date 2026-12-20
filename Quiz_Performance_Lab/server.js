@@ -6,27 +6,49 @@ const { Pool } = require('pg');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = Number(process.env.PORT) || 5000;
+const HOST = process.env.HOST || '0.0.0.0';
 
 const allowedOrigins = (process.env.CORS_ORIGIN || `http://localhost:${PORT},http://localhost:5173`)
   .split(',')
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
+function isOriginAllowed(req, origin) {
+  if (!origin) return true;
+  let parsedOrigin;
+  try {
+    parsedOrigin = new URL(origin);
+  } catch {
+    return false;
+  }
+
+  // Always allow same-origin browser requests (including crossorigin module scripts & CSS behind reverse proxies like Render)
+  const reqHost = (req.get('x-forwarded-host') || req.get('host') || '').split(',')[0].trim().toLowerCase();
+  if (reqHost && parsedOrigin.host.toLowerCase() === reqHost) {
+    return true;
+  }
+
+  const renderUrl = (process.env.RENDER_EXTERNAL_URL || '').trim().replace(/\/+$/, '');
+  if (renderUrl && parsedOrigin.origin === renderUrl) {
+    return true;
+  }
+
+  if (allowedOrigins.includes(origin) || allowedOrigins.includes(parsedOrigin.origin)) {
+    return true;
+  }
+
+  return origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:');
+}
+
 app.use(
-  cors({
-    origin(origin, callback) {
-      if (
-        !origin ||
-        allowedOrigins.includes(origin) ||
-        origin.startsWith('http://localhost:') ||
-        origin.startsWith('http://127.0.0.1:')
-      ) {
-        return callback(null, true);
-      }
-      return callback(new Error(`Origin ${origin} not allowed by CORS`));
-    },
-    credentials: true,
+  cors((req, callback) => {
+    const allowed = isOriginAllowed(req, req.headers.origin);
+    callback(null, {
+      origin: allowed,
+      credentials: true,
+    });
   })
 );
 app.use(express.json({ limit: '1mb' }));
@@ -318,8 +340,7 @@ async function probeAllDiagnostics() {
   };
 }
 
-// Public minimal health endpoint (no internal infra details or secrets)
-app.get('/api/health', async (_req, res) => {
+async function buildHealthSnapshot() {
   const pub = getPublicSupabaseEnv();
   const pool = getPgPool();
   let dbPing = false;
@@ -331,15 +352,39 @@ app.get('/api/health', async (_req, res) => {
       dbPing = false;
     }
   }
-  res.json({
+  const indexExists = fs.existsSync(path.join(FRONTEND_DIST, 'index.html'));
+  let assetsCount = 0;
+  try {
+    const assetsDir = path.join(FRONTEND_DIST, 'assets');
+    if (fs.existsSync(assetsDir)) {
+      assetsCount = fs.readdirSync(assetsDir).length;
+    }
+  } catch {
+    assetsCount = 0;
+  }
+  return {
     status: 'ok',
     service: 'quiz-arena',
     port: PORT,
+    uptimeSeconds: Math.round(process.uptime()),
     authConfigured: pub.configured,
     databaseConnected: dbPing,
-    frontendBuilt: fs.existsSync(path.join(FRONTEND_DIST, 'index.html')),
+    frontendBuilt: indexExists,
+    assetsCount,
     timestamp: new Date().toISOString(),
-  });
+  };
+}
+
+// Render & platform health check registered before static & SPA fallback
+app.get('/healthz', async (_req, res) => {
+  const health = await buildHealthSnapshot();
+  res.status(200).json(health);
+});
+
+// Public minimal health endpoint (no internal infra details or secrets)
+app.get('/api/health', async (_req, res) => {
+  const health = await buildHealthSnapshot();
+  res.status(200).json(health);
 });
 
 // Safe runtime public config (only public URL + publishable/anon key)
@@ -467,13 +512,30 @@ app.get('/api/performance/export/:filename', requireAdminMiddleware, (req, res) 
   return res.download(filePath, req.params.filename);
 });
 
-if (fs.existsSync(FRONTEND_DIST)) {
-  app.use(express.static(FRONTEND_DIST, { index: false }));
-}
+app.use(
+  express.static(FRONTEND_DIST, {
+    index: false,
+    etag: true,
+    lastModified: true,
+    setHeaders(res, filePath) {
+      if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+    },
+  })
+);
+
+// Never return index.html for missing static assets (prevents CSS/JS MIME errors)
+app.use('/assets', (_req, res) => {
+  res.status(404).type('text/plain').send('Asset not found');
+});
 
 app.get('*', (req, res) => {
   if (req.path.startsWith('/api/')) {
     return res.status(404).json({ error: `API route not found: ${req.method} ${req.path}` });
+  }
+  if (/\.(?:js|mjs|css|map|png|jpe?g|svg|ico|webp|woff2?|json)$/i.test(req.path)) {
+    return res.status(404).type('text/plain').send('Static file not found');
   }
   const indexFile = path.join(FRONTEND_DIST, 'index.html');
   if (!fs.existsSync(indexFile)) {
@@ -484,10 +546,19 @@ app.get('*', (req, res) => {
   return res.sendFile(indexFile);
 });
 
-app.listen(PORT, () => {
+app.use((err, req, res, _next) => {
+  console.error('[server error]', err?.message || err);
+  if (res.headersSent) return;
+  if (req.path.startsWith('/api/') || req.path === '/healthz') {
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+  return res.status(500).type('text/plain').send('Internal server error');
+});
+
+app.listen(PORT, HOST, () => {
   const pub = getPublicSupabaseEnv();
   const dbReady = isSecretSet(process.env.DATABASE_URL);
-  console.log(`QUIZARENA (quiz-arena) running at http://localhost:${PORT}`);
+  console.log(`QUIZARENA (quiz-arena) running at http://${HOST}:${PORT}`);
   console.log(
     `Health -> Auth: ${pub.configured ? 'Configured' : 'Not Configured'} | Benchmark DB: ${dbReady ? 'Configured' : 'Not Configured'}`
   );
